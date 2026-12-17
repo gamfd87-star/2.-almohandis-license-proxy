@@ -1,0 +1,12 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/license-api/*"
+  to = "/.netlify/functions/license-proxy/:splat"
+  status = 200
+  force = true
