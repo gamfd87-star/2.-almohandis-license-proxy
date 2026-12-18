@@ -16,14 +16,21 @@ exports.handler = async (event) => {
     return { statusCode: 204, headers: corsHeaders, body: "" };
   }
 
-  const rawPath = event.path || "/";
-  const marker = "/.netlify/functions/license-proxy";
-  let apiPath = rawPath.includes(marker)
-    ? rawPath.slice(rawPath.indexOf(marker) + marker.length)
-    : rawPath;
-
-  if (!apiPath || apiPath === "/") {
-    return { statusCode: 400, headers: corsHeaders, body: "Missing API path" };
+  // Netlify may expose either the rewritten function path or the original
+  // public path in event.path, so accept both forms safely.
+  let apiPath = event.path || "/";
+  for (const prefix of [
+    "/.netlify/functions/license-proxy",
+    "/license-api"
+  ]) {
+    if (apiPath === prefix) {
+      apiPath = "/";
+      break;
+    }
+    if (apiPath.startsWith(prefix + "/")) {
+      apiPath = apiPath.slice(prefix.length);
+      break;
+    }
   }
 
   if (!ALLOWED_PATHS.some((pattern) => pattern.test(apiPath))) {
@@ -53,14 +60,13 @@ exports.handler = async (event) => {
       redirect: "manual"
     });
 
-    const responseBody = await upstreamResponse.text();
     return {
       statusCode: upstreamResponse.status,
       headers: {
         ...corsHeaders,
         "Content-Type": upstreamResponse.headers.get("content-type") || "application/json"
       },
-      body: responseBody
+      body: await upstreamResponse.text()
     };
   } catch (_error) {
     return {
