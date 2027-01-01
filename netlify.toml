@@ -6,6 +6,12 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/admin"
+  to = "/.netlify/functions/license-proxy/admin"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/license-api/*"
   to = "/.netlify/functions/license-proxy/:splat"
   status = 200
