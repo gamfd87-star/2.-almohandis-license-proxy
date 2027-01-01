@@ -1,14 +1,18 @@
 const UPSTREAM = "https://almohands-license-api.gamfd87.workers.dev";
 const ALLOWED_PATHS = [
   /^\/health$/,
-  /^\/api\/v1\/license\/(check|trial\/start|activate)$/
+  /^\/api\/v1\/license\/(check|trial\/start|activate)$/,
+  /^\/admin$/,
+  /^\/api\/admin\/licenses$/,
+  /^\/api\/admin\/installations$/,
+  /^\/api\/admin\/licenses\/\d+\/revoke$/
 ];
 
 exports.handler = async (event) => {
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Accept",
+    "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization",
     "Cache-Control": "no-store"
   };
 
@@ -45,6 +49,8 @@ exports.handler = async (event) => {
     if (event.headers?.["content-type"]) {
       headers["Content-Type"] = event.headers["content-type"];
     }
+    const authorization = event.headers?.authorization || event.headers?.Authorization;
+    if (authorization) headers.Authorization = authorization;
 
     let body;
     if (method !== "GET" && method !== "HEAD" && event.body) {
