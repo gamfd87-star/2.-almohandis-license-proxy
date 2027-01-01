@@ -5,6 +5,9 @@ const ALLOWED_PATHS = [
   /^\/admin$/,
   /^\/api\/admin\/licenses$/,
   /^\/api\/admin\/installations$/,
+  /^\/api\/admin\/auth\/(setup|login|logout|me)$/,
+  /^\/api\/admin\/staff(?:\/[0-9a-f-]+)?$/,
+  /^\/api\/admin\/audit$/,
   /^\/api\/admin\/licenses\/\d+\/revoke$/
 ];
 
